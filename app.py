@@ -77,7 +77,8 @@ async def api_treongon_start(req: Request):
             task_name = f"Treo Ngôn - {gname[:25]}"
             t = threading.Thread(
                 target=bot.spam_messages,
-                args=(gid, "group", None, task_name, add_log),
+                # SỬA LỖI TẠI ĐÂY: Thay "group" thành 1 (tương đương ThreadType.GROUP)
+                args=(gid, 1, None, task_name, add_log),
                 daemon=True,
             )
             t.start()
