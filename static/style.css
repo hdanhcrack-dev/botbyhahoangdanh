@@ -2,9 +2,9 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
 :root {
-  --bg: #03050a;
+  --bg: #070b14;
   --text-main: #ffffff;
-  --text-dim: #9ba4b5;
+  --text-dim: #8b9bb4;
   
   --cyan: #00e5ff;
   --green: #00ff88;
@@ -25,28 +25,12 @@ body {
   overflow-x: hidden;
 }
 
-/* ================= BACKGROUND (AURORA EFFECT) ================= */
-.aurora-bg {
+/* ================= SNOW CANVAS ================= */
+#snow-canvas {
   position: fixed;
   inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  background: var(--bg);
-}
-.aurora-blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(100px);
-  opacity: 0.4;
-  animation: float 20s infinite alternate;
-}
-.b1 { width: 60vw; height: 60vw; background: rgba(0, 229, 255, 0.3); top: -20%; left: -10%; }
-.b2 { width: 50vw; height: 50vw; background: rgba(176, 0, 255, 0.3); bottom: -10%; right: -10%; animation-delay: -5s; }
-.b3 { width: 40vw; height: 40vw; background: rgba(255, 0, 234, 0.2); top: 40%; left: 30%; animation-delay: -10s; }
-
-@keyframes float {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(10%, 10%) scale(1.2); }
+  z-index: 0;
+  pointer-events: none;
 }
 
 /* ================= APP CONTAINER ================= */
@@ -63,32 +47,8 @@ body {
 .screen.active { display: block; }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(30px); }
+  from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-/* ================= LIQUID GLASS UTILITY ================= */
-.liquid-glass {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 
-    inset 0 0 20px rgba(255, 255, 255, 0.02),
-    0 8px 32px rgba(0, 0, 0, 0.3);
-  position: relative;
-  overflow: hidden;
-}
-/* Hiệu ứng phản chiếu ánh sáng (Liquid Shine) */
-.liquid-glass::before {
-  content: '';
-  position: absolute;
-  top: 0; left: -100%;
-  width: 50%; height: 100%;
-  background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%);
-  transform: skewX(-25deg);
-  transition: 0.7s;
-  pointer-events: none;
 }
 
 /* ================= TOPBAR ================= */
@@ -97,7 +57,9 @@ body {
 .logo { display: flex; align-items: center; gap: 12px; }
 .logo-icon {
   width: 48px; height: 48px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--cyan), var(--purple));
   display: grid; place-items: center; font-size: 24px;
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.4), inset 0 2px 4px rgba(255,255,255,0.5);
 }
 .logo-text h1 { font-family: var(--font-display); font-size: 20px; font-weight: 900; letter-spacing: 2px; }
 .logo-text h1 span { color: var(--cyan); }
@@ -106,8 +68,11 @@ body {
 .status-bar { display: flex; gap: 10px; align-items: center; }
 .chip {
   display: flex; align-items: center; gap: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255,255,255,0.1);
   padding: 8px 14px; border-radius: 30px;
   font-size: 12px; font-weight: 600;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
 .chip b { color: var(--cyan); font-family: var(--font-display); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 2s infinite; }
@@ -116,10 +81,12 @@ body {
 
 .btn-icon {
   width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255,255,255,0.1);
   color: white; font-size: 16px; cursor: pointer;
   display: grid; place-items: center;
-  transition: 0.3s;
+  backdrop-filter: blur(10px); transition: 0.3s;
 }
+.btn-icon:hover { border-color: var(--cyan); color: var(--cyan); }
 
 /* ================= HOME MENU ================= */
 .hero-text { text-align: center; margin-bottom: 30px; }
@@ -129,25 +96,26 @@ body {
 .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
 .glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px; padding: 20px;
   cursor: pointer; text-align: left;
   transition: all 0.3s ease;
-  display: flex; flex-direction: column;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  display: flex; align-items: center; gap: 14px;
+  position: relative; overflow: hidden;
 }
-.glass-card:active {
-  transform: scale(0.96);
+.glass-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+  opacity: 0; transition: 0.3s;
 }
-.glass-card:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.2);
-}
-.glass-card:hover::before {
-  left: 200%; /* Chạy hiệu ứng ánh sáng */
-}
+.glass-card:hover { border-color: rgba(255, 255, 255, 0.2); transform: translateY(-2px); }
+.glass-card:hover::before { opacity: 1; }
+.glass-card:active { transform: scale(0.97); }
 
-.glass-content { display: flex; align-items: center; gap: 14px; position: relative; z-index: 2; }
 .g-icon {
-  width: 46px; height: 46px; border-radius: 12px;
+  width: 48px; height: 48px; border-radius: 12px;
   display: grid; place-items: center; font-size: 22px;
   background: rgba(255,255,255,0.05);
   border: 1px solid rgba(255,255,255,0.1);
@@ -162,12 +130,11 @@ body {
 
 /* ================= FORM & STEPS ================= */
 .btn-back {
-  padding: 8px 16px; border-radius: 10px;
-  color: var(--text-dim); font-family: var(--font-display); font-size: 11px; font-weight: 700;
+  background: transparent; border: none; color: var(--text-dim);
+  font-family: var(--font-display); font-size: 11px; font-weight: 700;
   cursor: pointer; transition: 0.2s;
 }
-.btn-back:active { transform: scale(0.95); }
-
+.btn-back:hover { color: white; }
 .topbar h2 { font-family: var(--font-display); font-size: 16px; letter-spacing: 1px; color: white; }
 
 .step-tracker {
@@ -197,7 +164,11 @@ body {
 
 /* ================= GLASS PANEL ================= */
 .glass-panel {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px; padding: 24px;
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
 }
 .panel-header { margin-bottom: 20px; }
 .panel-header h3 { font-family: var(--font-display); font-size: 16px; color: white; margin-bottom: 4px; }
@@ -222,11 +193,11 @@ input:focus, textarea:focus, select:focus {
   background: rgba(0,0,0,0.5);
 }
 textarea { resize: vertical; min-height: 80px; }
-select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ba4b5' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px; }
+select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b9bb4' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px; }
 
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-/* ================= LIQUID BUTTONS ================= */
+/* ================= BUTTONS ================= */
 .btn-liquid {
   padding: 14px 24px; border-radius: 14px;
   font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 1px;
@@ -240,7 +211,6 @@ select { cursor: pointer; appearance: none; background-image: url("data:image/sv
 .mb-15 { margin-bottom: 15px; }
 .mb-20 { margin-bottom: 20px; }
 
-/* Nút viền kính trong suốt */
 .btn-liquid.outline {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -249,7 +219,6 @@ select { cursor: pointer; appearance: none; background-image: url("data:image/sv
 }
 .btn-liquid.outline:hover { background: rgba(255, 255, 255, 0.08); color: white; }
 
-/* Nút màu Gradient Kính */
 .btn-liquid.primary {
   background: linear-gradient(135deg, rgba(0, 229, 255, 0.8), rgba(176, 0, 255, 0.8));
   color: white;
@@ -267,6 +236,7 @@ select { cursor: pointer; appearance: none; background-image: url("data:image/sv
 
 .btn-liquid.danger {
   background: rgba(255, 51, 102, 0.15); border-color: rgba(255, 51, 102, 0.3); color: var(--red);
+  backdrop-filter: blur(10px);
 }
 .btn-liquid.danger:active { background: var(--red); color: white; }
 

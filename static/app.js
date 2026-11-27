@@ -1,55 +1,51 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-/* ========== BACKGROUND PARTICLE (LIQUID FLOW) ========== */
-(function particles() {
-  const canvas = $('#bg-canvas');
-  if (!canvas) return; // Không có canvas thì bỏ qua
-  
-  // Tạo canvas động nếu chưa có
-  const c = document.createElement('canvas');
-  c.id = 'bg-canvas';
-  c.style.position = 'fixed';
-  c.style.inset = '0';
-  c.style.zIndex = '0';
-  c.style.pointerEvents = 'none';
-  document.body.prepend(c);
-
-  const ctx = c.getContext('2d');
+/* ========== SNOWFALL ANIMATION ========== */
+(function snow() {
+  const canvas = $('#snow-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
   let W, H;
-  const particles = [];
-  
+  const flakes = [];
+  const COUNT = 120;
+
   function resize() {
-    W = c.width = window.innerWidth;
-    H = c.height = window.innerHeight;
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
   }
   window.addEventListener('resize', resize);
   resize();
 
-  for (let i = 0; i < 40; i++) {
-    particles.push({
+  for (let i = 0; i < COUNT; i++) {
+    flakes.push({
       x: Math.random() * W,
       y: Math.random() * H,
-      r: Math.random() * 3 + 1,
-      vx: (Math.random() - 0.5) * 0.5,
-      vy: (Math.random() - 0.5) * 0.5,
-      alpha: Math.random() * 0.5 + 0.1,
+      r: Math.random() * 2.4 + 0.6,
+      vy: Math.random() * 0.9 + 0.4,
+      vx: Math.random() * 0.4 - 0.2,
+      a: Math.random() * 0.6 + 0.3,
+      sway: Math.random() * Math.PI * 2,
+      swaySpeed: Math.random() * 0.02 + 0.01,
     });
   }
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
-    for (let p of particles) {
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.x < 0 || p.x > W) p.vx *= -1;
-      if (p.y < 0 || p.y > H) p.vy *= -1;
+    for (const f of flakes) {
+      f.y += f.vy;
+      f.sway += f.swaySpeed;
+      f.x += f.vx + Math.sin(f.sway) * 0.4;
+
+      if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+      if (f.x > W + 5) f.x = -5;
+      if (f.x < -5) f.x = W + 5;
 
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(0, 229, 255, ${p.alpha})`;
-      ctx.shadowBlur = 10;
-      ctx.shadowColor = 'rgba(0, 229, 255, 0.5)';
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${f.a})`;
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+      ctx.shadowBlur = 8;
       ctx.fill();
       ctx.shadowBlur = 0;
     }
@@ -290,7 +286,7 @@ $('#startBtn').addEventListener('click', async (e) => {
     });
   }
 
-  btn.disabled = false; btn.textContent = '🔥 BẮT ĐẦU';
+  btn.disabled = false; btn.textContent = '🔥 KHỞI CHẠY';
   if (!res.ok) return toast('Lỗi: ' + res.error, 'error');
   toast(`Đã kích hoạt ${res.started.length} tiến trình!`, 'success');
   setTimeout(() => showScreen('screen-home'), 800);
