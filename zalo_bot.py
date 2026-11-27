@@ -1,7 +1,7 @@
 import threading
 import time
 import random
-from zlapi import ZaloAPI, Message
+from zlapi import ZaloAPI, ThreadType, Message
 from zlapi.models import Mention, MultiMention, MessageStyle, MultiMsgStyle
 
 COLOR_LIST = ["#DB342E", "#15A85F", "#F27806", "#F7B503", "#FFFFFF", "#000000"]
@@ -38,8 +38,8 @@ class TreongonTextBot(ZaloAPI):
         self.font_size = 40
         self.color_mode = "y"
 
-    def spam_messages(self, thread_id, thread_type, ttl=None, task_name="?", log_cb=None):
-        while self.running_flag.is_set():
+    def spam_messages(self, thread_id, thread_type, stop_event, task_name="?", log_cb=None):
+        while self.running_flag.is_set() and not stop_event.is_set():
             try:
                 if self.message_text:
                     lines = self.message_text.strip().splitlines()
@@ -55,15 +55,25 @@ class TreongonTextBot(ZaloAPI):
                                                    style="font", size=str(self.font_size),
                                                    auto_format=False))
                         offset += len(lt)
+                    
+                    # Sử dụng ThreadType.GROUP chuẩn Enum
                     self.send(Message(text=formatted_text, style=MultiMsgStyle(styles)),
-                              thread_id=thread_id, thread_type=1,
+                              thread_id=thread_id, thread_type=ThreadType.GROUP,
                               ttl=ttl if ttl else self.ttl)
                 if log_cb:
                     log_cb(f"✓ {task_name} → {thread_id}")
             except Exception as e:
                 if log_cb:
-                    log_cb(f"✗ {task_name} lỗi: {e}")
-            time.sleep(self.delay)
+                    log_cb(f"✗ {task_name} lỗi: {str(e)}")
+                # Tránh lặp log liên tục nếu có lỗi mạng, nghỉ một nhịp
+                time.sleep(self.delay)
+            
+            # Chờ có thể ngắt ngay lập tức nếu stop_event được set
+            for _ in range(int(self.delay * 10)):
+                if stop_event.is_set() or not self.running_flag.is_set():
+                    break
+                time.sleep(0.1)
+
 
 class TagClient(ZaloAPI):
     def __init__(self, imei=None, session_cookies=None, label=None):
@@ -109,13 +119,13 @@ class TagClient(ZaloAPI):
                          batch_size=10, delay_between_batch=0.5):
         if not user_ids:
             self.send(Message(text=message_text),
-                      thread_id=thread_id, thread_type=1)
+                      thread_id=thread_id, thread_type=ThreadType.GROUP)
             return
         for i in range(0, len(user_ids), batch_size):
             batch = user_ids[i:i + batch_size]
             formatted, multi = self._build_mention_msg(message_text, batch)
             self.send(Message(text=formatted, mention=multi),
-                      thread_id=thread_id, thread_type=1)
+                      thread_id=thread_id, thread_type=ThreadType.GROUP)
             time.sleep(delay_between_batch)
 
     def send_all_message(self, thread_id, message_text):
@@ -124,7 +134,7 @@ class TagClient(ZaloAPI):
         offset = len(formatted) - len(tag)
         mention = Mention(uid="-1", length=len(tag), offset=offset, auto_format=False)
         self.send(Message(text=formatted, mention=MultiMention([mention])),
-                  thread_id=thread_id, thread_type=1)
+                  thread_id=thread_id, thread_type=ThreadType.GROUP)
 
     def _make_style(self, text, size=100):
         color = random.choice(COLOR_LIST)
@@ -142,14 +152,14 @@ class TagClient(ZaloAPI):
                                  batch_size=10, delay_between_batch=0.5):
         if not user_ids:
             self.send(Message(text=message_text, style=self._make_style(message_text)),
-                      thread_id=thread_id, thread_type=1)
+                      thread_id=thread_id, thread_type=ThreadType.GROUP)
             return
         for i in range(0, len(user_ids), batch_size):
             batch = user_ids[i:i + batch_size]
             formatted, multi = self._build_mention_msg(message_text, batch)
             self.send(Message(text=formatted, mention=multi,
                               style=self._make_style(formatted)),
-                      thread_id=thread_id, thread_type=1)
+                      thread_id=thread_id, thread_type=ThreadType.GROUP)
             time.sleep(delay_between_batch)
 
     def send_all_message_colored(self, thread_id, message_text):
@@ -159,10 +169,10 @@ class TagClient(ZaloAPI):
         mention = Mention(uid="-1", length=len(tag), offset=offset, auto_format=False)
         self.send(Message(text=formatted, mention=MultiMention([mention]),
                           style=self._make_style(formatted)),
-                  thread_id=thread_id, thread_type=1)
+                  thread_id=thread_id, thread_type=ThreadType.GROUP)
 
     def loop_send_from_file(self, thread_id, filename, delay, users,
-                            task_name="?", log_cb=None):
+                            stop_event, task_name="?", log_cb=None):
         try:
             with open(filename, "r", encoding="utf-8") as f:
                 lines = [ln.strip() for ln in f if ln.strip()]
@@ -171,9 +181,9 @@ class TagClient(ZaloAPI):
         except Exception:
             return
         self.running.set()
-        while self.running.is_set():
+        while self.running.is_set() and not stop_event.is_set():
             for line in lines:
-                if not self.running.is_set():
+                if not self.running.is_set() or stop_event.is_set():
                     break
                 try:
                     if users == ["@all"]:
@@ -184,11 +194,16 @@ class TagClient(ZaloAPI):
                         log_cb(f"✓ {task_name} → {thread_id}")
                 except Exception as e:
                     if log_cb:
-                        log_cb(f"✗ {task_name} lỗi: {e}")
-                time.sleep(delay)
+                        log_cb(f"✗ {task_name} lỗi: {str(e)}")
+                
+                # Chờ có thể ngắt ngay lập tức
+                for _ in range(int(delay * 10)):
+                    if stop_event.is_set():
+                        break
+                    time.sleep(0.1)
 
     def loop_send_from_file_colored(self, thread_id, filename, delay, users,
-                                    task_name="?", log_cb=None):
+                                    stop_event, task_name="?", log_cb=None):
         try:
             with open(filename, "r", encoding="utf-8") as f:
                 lines = [ln.strip() for ln in f if ln.strip()]
@@ -197,9 +212,9 @@ class TagClient(ZaloAPI):
         except Exception:
             return
         self.running.set()
-        while self.running.is_set():
+        while self.running.is_set() and not stop_event.is_set():
             for line in lines:
-                if not self.running.is_set():
+                if not self.running.is_set() or stop_event.is_set():
                     break
                 try:
                     if users == ["@all"]:
@@ -210,5 +225,9 @@ class TagClient(ZaloAPI):
                         log_cb(f"🌈 {task_name} → {thread_id}")
                 except Exception as e:
                     if log_cb:
-                        log_cb(f"✗ {task_name} lỗi: {e}")
-                time.sleep(delay)
+                        log_cb(f"✗ {task_name} lỗi: {str(e)}")
+                
+                for _ in range(int(delay * 10)):
+                    if stop_event.is_set():
+                        break
+                    time.sleep(0.1)
