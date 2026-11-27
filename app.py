@@ -16,34 +16,28 @@ templates = Jinja2Templates(directory="templates")
 LOGS = []
 LOG_LOCK = threading.Lock()
 
-
 def add_log(msg):
     with LOG_LOCK:
         LOGS.append(msg)
         if len(LOGS) > 500:
             LOGS.pop(0)
 
-
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     return templates.TemplateResponse("index.html", {"request": request})
-
 
 @app.get("/healthz")
 async def healthz():
     return {"ok": True}
 
-
 @app.get("/api/tasks")
 async def api_tasks():
     return TASK_MANAGER.list_tasks()
-
 
 @app.get("/api/logs")
 async def api_logs():
     with LOG_LOCK:
         return LOGS[-200:]
-
 
 @app.post("/api/stop/{task_id}")
 async def api_stop(task_id: int):
@@ -52,12 +46,10 @@ async def api_stop(task_id: int):
         return {"ok": True, "info": info}
     return JSONResponse({"ok": False, "error": "Not found"}, status_code=404)
 
-
 @app.post("/api/stop-all")
 async def api_stop_all():
     TASK_MANAGER.stop_all()
     return {"ok": True}
-
 
 @app.post("/api/treongon/start")
 async def api_treongon_start(req: Request):
@@ -75,9 +67,10 @@ async def api_treongon_start(req: Request):
         for gid in data.get("group_ids", []):
             gname = data.get("group_names", {}).get(gid, gid)
             task_name = f"Treo Ngôn - {gname[:25]}"
+            
+            # SỬA LỖI TẠI ĐÂY: Dùng 1 thay vì "group" hay ThreadType.GROUP
             t = threading.Thread(
                 target=bot.spam_messages,
-                # SỬA LỖI TẠI ĐÂY: Thay "group" thành 1 (tương đương ThreadType.GROUP)
                 args=(gid, 1, None, task_name, add_log),
                 daemon=True,
             )
@@ -90,7 +83,6 @@ async def api_treongon_start(req: Request):
         return JSONResponse({"ok": False, "error": str(e)}, status_code=400)
     return {"ok": True, "started": started}
 
-
 @app.post("/api/fetch-groups")
 async def api_fetch_groups(req: Request):
     data = await req.json()
@@ -101,7 +93,6 @@ async def api_fetch_groups(req: Request):
     except Exception as e:
         return JSONResponse({"ok": False, "error": str(e)}, status_code=400)
 
-
 @app.post("/api/fetch-members")
 async def api_fetch_members(req: Request):
     data = await req.json()
@@ -111,7 +102,6 @@ async def api_fetch_members(req: Request):
         return {"ok": True, "members": client.fetch_group_members(data["group_id"])}
     except Exception as e:
         return JSONResponse({"ok": False, "error": str(e)}, status_code=400)
-
 
 @app.post("/api/nhay/start")
 async def api_nhay_start(req: Request):
@@ -143,7 +133,6 @@ async def api_nhay_start(req: Request):
     except Exception as e:
         return JSONResponse({"ok": False, "error": str(e)}, status_code=400)
     return {"ok": True, "started": started}
-
 
 if __name__ == "__main__":
     import uvicorn

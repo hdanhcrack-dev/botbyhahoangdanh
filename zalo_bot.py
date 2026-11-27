@@ -1,11 +1,10 @@
 import threading
 import time
 import random
-from zlapi import ZaloAPI, ThreadType, Message
+from zlapi import ZaloAPI, Message
 from zlapi.models import Mention, MultiMention, MessageStyle, MultiMsgStyle
 
 COLOR_LIST = ["#DB342E", "#15A85F", "#F27806", "#F7B503", "#FFFFFF", "#000000"]
-
 
 class UserCache:
     def __init__(self):
@@ -25,9 +24,7 @@ class UserCache:
             self._cache[uid] = name
         return name
 
-
 USER_CACHE = UserCache()
-
 
 class TreongonTextBot(ZaloAPI):
     def __init__(self, api_key, secret_key, imei, session_cookies,
@@ -59,7 +56,7 @@ class TreongonTextBot(ZaloAPI):
                                                    auto_format=False))
                         offset += len(lt)
                     self.send(Message(text=formatted_text, style=MultiMsgStyle(styles)),
-                              thread_id=thread_id, thread_type=thread_type,
+                              thread_id=thread_id, thread_type=1,
                               ttl=ttl if ttl else self.ttl)
                 if log_cb:
                     log_cb(f"✓ {task_name} → {thread_id}")
@@ -67,7 +64,6 @@ class TreongonTextBot(ZaloAPI):
                 if log_cb:
                     log_cb(f"✗ {task_name} lỗi: {e}")
             time.sleep(self.delay)
-
 
 class TagClient(ZaloAPI):
     def __init__(self, imei=None, session_cookies=None, label=None):
@@ -113,13 +109,13 @@ class TagClient(ZaloAPI):
                          batch_size=10, delay_between_batch=0.5):
         if not user_ids:
             self.send(Message(text=message_text),
-                      thread_id=thread_id, thread_type=ThreadType.GROUP)
+                      thread_id=thread_id, thread_type=1)
             return
         for i in range(0, len(user_ids), batch_size):
             batch = user_ids[i:i + batch_size]
             formatted, multi = self._build_mention_msg(message_text, batch)
             self.send(Message(text=formatted, mention=multi),
-                      thread_id=thread_id, thread_type=ThreadType.GROUP)
+                      thread_id=thread_id, thread_type=1)
             time.sleep(delay_between_batch)
 
     def send_all_message(self, thread_id, message_text):
@@ -128,7 +124,7 @@ class TagClient(ZaloAPI):
         offset = len(formatted) - len(tag)
         mention = Mention(uid="-1", length=len(tag), offset=offset, auto_format=False)
         self.send(Message(text=formatted, mention=MultiMention([mention])),
-                  thread_id=thread_id, thread_type=ThreadType.GROUP)
+                  thread_id=thread_id, thread_type=1)
 
     def _make_style(self, text, size=100):
         color = random.choice(COLOR_LIST)
@@ -146,14 +142,14 @@ class TagClient(ZaloAPI):
                                  batch_size=10, delay_between_batch=0.5):
         if not user_ids:
             self.send(Message(text=message_text, style=self._make_style(message_text)),
-                      thread_id=thread_id, thread_type=ThreadType.GROUP)
+                      thread_id=thread_id, thread_type=1)
             return
         for i in range(0, len(user_ids), batch_size):
             batch = user_ids[i:i + batch_size]
             formatted, multi = self._build_mention_msg(message_text, batch)
             self.send(Message(text=formatted, mention=multi,
                               style=self._make_style(formatted)),
-                      thread_id=thread_id, thread_type=ThreadType.GROUP)
+                      thread_id=thread_id, thread_type=1)
             time.sleep(delay_between_batch)
 
     def send_all_message_colored(self, thread_id, message_text):
@@ -163,7 +159,7 @@ class TagClient(ZaloAPI):
         mention = Mention(uid="-1", length=len(tag), offset=offset, auto_format=False)
         self.send(Message(text=formatted, mention=MultiMention([mention]),
                           style=self._make_style(formatted)),
-                  thread_id=thread_id, thread_type=ThreadType.GROUP)
+                  thread_id=thread_id, thread_type=1)
 
     def loop_send_from_file(self, thread_id, filename, delay, users,
                             task_name="?", log_cb=None):
