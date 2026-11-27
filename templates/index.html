@@ -3,79 +3,67 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Haa Hoang Danh </title>
+<title>⚡ Haa Hoang Danh — Winter Edition</title>
 <link rel="stylesheet" href="/static/style.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<!-- Lớp nền phát sáng (Aurora) -->
-<div class="aurora-bg">
-  <div class="aurora-blob b1"></div>
-  <div class="aurora-blob b2"></div>
-  <div class="aurora-blob b3"></div>
-</div>
+<!-- Background Canvas cho Tuyết rơi -->
+<canvas id="snow-canvas"></canvas>
 
 <div class="app">
   <!-- ================= HOME ================= -->
   <section id="screen-home" class="screen active">
     <header class="topbar">
       <div class="logo">
-        <div class="logo-icon liquid-glass">⚡</div>
+        <div class="logo-icon">❄️</div>
         <div class="logo-text">
           <h1>ZEADX<span>TOOL</span></h1>
-          <p>Liquid Glass Edition</p>
+          <p>Winter Glass Edition</p>
         </div>
       </div>
       <div class="status-bar">
-        <div class="chip liquid-glass"><span class="dot"></span> Task: <b id="taskCount">0</b></div>
-        <button class="btn-icon liquid-glass" id="openTasksBtn">📊</button>
+        <div class="chip"><span class="dot"></span> Tasks: <b id="taskCount">0</b></div>
+        <button class="btn-icon" id="openTasksBtn">📊</button>
       </div>
     </header>
 
     <div class="hero-text">
       <h2>HỆ THỐNG ĐIỀU KHIỂN</h2>
-      <p>Chọn chức năng để bắt đầu</p>
+      <p>Chọn module để khởi chạy tiến trình</p>
     </div>
 
     <div class="menu-grid">
-      <button class="glass-card liquid-glass" data-open="treongon">
-        <div class="glass-content">
-          <div class="g-icon icon-green">📝</div>
-          <div class="g-text">
-            <h3>Treo Ngôn</h3>
-            <p>Spam văn bản màu</p>
-          </div>
+      <button class="glass-card" data-open="treongon">
+        <div class="g-icon icon-green">📝</div>
+        <div class="g-text">
+          <h3>Treo Ngôn</h3>
+          <p>Spam văn bản màu</p>
         </div>
       </button>
 
-      <button class="glass-card liquid-glass" data-open="nhay">
-        <div class="glass-content">
-          <div class="g-icon icon-cyan">✨</div>
-          <div class="g-text">
-            <h3>Nhây Thường</h3>
-            <p>Tag thành viên</p>
-          </div>
+      <button class="glass-card" data-open="nhay">
+        <div class="g-icon icon-cyan">✨</div>
+        <div class="g-text">
+          <h3>Nhây Thường</h3>
+          <p>Tag thành viên</p>
         </div>
       </button>
 
-      <button class="glass-card liquid-glass" data-open="nhaymau">
-        <div class="glass-content">
-          <div class="g-icon icon-magenta">🌈</div>
-          <div class="g-text">
-            <h3>Nhây Màu</h3>
-            <p>Tag kèm màu sắc</p>
-          </div>
+      <button class="glass-card" data-open="nhaymau">
+        <div class="g-icon icon-magenta">🌈</div>
+        <div class="g-text">
+          <h3>Nhây Màu</h3>
+          <p>Tag kèm màu sắc</p>
         </div>
       </button>
 
-      <button class="glass-card liquid-glass" data-open="tasks">
-        <div class="glass-content">
-          <div class="g-icon icon-purple">🖥️</div>
-          <div class="g-text">
-            <h3>Quản Lý</h3>
-            <p>Giám sát tiến trình</p>
-          </div>
+      <button class="glass-card" data-open="tasks">
+        <div class="g-icon icon-purple">🖥️</div>
+        <div class="g-text">
+          <h3>Quản Lý</h3>
+          <p>Giám sát tiến trình</p>
         </div>
       </button>
     </div>
@@ -84,7 +72,7 @@
   <!-- ================= FORM WIZARD ================= -->
   <section id="screen-form" class="screen">
     <header class="topbar">
-      <button class="btn-back liquid-glass" id="backBtn">← TRỞ LẠI</button>
+      <button class="btn-back" id="backBtn">← TRỞ LẠI</button>
       <h2 id="formTitle">MODULE</h2>
       <div style="width:80px"></div>
     </header>
@@ -99,39 +87,32 @@
       <div class="step-node" data-step="4"><span>4</span> RUN</div>
     </div>
 
-    <!-- STEP 1 -->
     <div class="step-panel active" data-step="1">
-      <div class="glass-panel liquid-glass">
+      <div class="glass-panel">
         <div class="panel-header">
-          <h3>🔐 XÁC THỰC</h3>
+          <h3>🔐 XÁC THỰC HỆ THỐNG</h3>
           <p>Nhập thông số kết nối Zalo</p>
         </div>
-        
         <div class="input-group">
           <label>IMEI</label>
           <input id="f_imei" placeholder="Nhập mã IMEI..." autocomplete="off">
         </div>
-        
         <div class="input-group">
           <label>COOKIE (JSON)</label>
           <textarea id="f_cookie" rows="3" placeholder='{"zpdid":"...","zpw_sek":"..."}'></textarea>
         </div>
-        
         <button class="btn-liquid primary full" id="step1Next">TIẾP TỤC →</button>
       </div>
     </div>
 
-    <!-- STEP 2 -->
     <div class="step-panel" data-step="2">
-      <div class="glass-panel liquid-glass">
+      <div class="glass-panel">
         <div class="panel-header">
-          <h3>🌐 CHỌN NHÓM</h3>
+          <h3>🌐 CHỌN MỤC TIÊU</h3>
           <p>Tải và chọn nhóm để thao tác</p>
         </div>
-        
-        <button class="btn-liquid outline full mb-15" id="fetchGroupsBtn">📡 QUÉT DANH SÁCH</button>
+        <button class="btn-liquid outline full mb-15" id="fetchGroupsBtn">📡 QUÉT DANH SÁCH NHÓM</button>
         <div id="groupsWrap" class="groups-container"></div>
-        
         <div class="action-row">
           <button class="btn-liquid outline" id="step2Back">← QUAY LẠI</button>
           <button class="btn-liquid primary" id="step2Next" disabled>TIẾP TỤC →</button>
@@ -139,33 +120,24 @@
       </div>
     </div>
 
-    <!-- STEP 3 -->
     <div class="step-panel" data-step="3">
-      <div class="glass-panel liquid-glass">
+      <div class="glass-panel">
         <div class="panel-header">
-          <h3>⚙️ CẤU HÌNH</h3>
+          <h3>⚙️ CẤU HÌNH CHI TIẾT</h3>
           <p>Thiết lập thông số chạy</p>
         </div>
-        
         <div class="input-group">
           <label>Delay (giây)</label>
           <input id="f_delay" type="number" value="5" min="0.5" step="0.5">
         </div>
-
         <div id="content_treongon" class="mode-content">
           <div class="input-group">
             <label>NỘI DUNG (Mỗi dòng 1 tin)</label>
             <textarea id="f_text" rows="4" placeholder="Nội dung 1&#10;Nội dung 2..."></textarea>
           </div>
           <div class="grid-2">
-            <div class="input-group">
-              <label>TTL (0=no)</label>
-              <input id="f_ttl" type="number" value="0">
-            </div>
-            <div class="input-group">
-              <label>Font Size</label>
-              <input id="f_font" type="number" value="40">
-            </div>
+            <div class="input-group"><label>TTL (0=no)</label><input id="f_ttl" type="number" value="0"></div>
+            <div class="input-group"><label>Font Size</label><input id="f_font" type="number" value="40"></div>
           </div>
           <div class="input-group">
             <label>Chế độ màu</label>
@@ -175,16 +147,9 @@
             </select>
           </div>
         </div>
-
         <div id="content_nhay" class="mode-content">
-          <div class="input-group">
-            <label>File nội dung (.txt)</label>
-            <input id="f_file" placeholder="noidung.txt">
-          </div>
-          <div class="input-group">
-            <label>Label Account</label>
-            <input id="f_label" value="Acc1">
-          </div>
+          <div class="input-group"><label>File nội dung (.txt)</label><input id="f_file" placeholder="noidung.txt"></div>
+          <div class="input-group"><label>Label Account</label><input id="f_label" value="Acc1"></div>
           <div class="input-group">
             <label>Đối tượng Tag</label>
             <select id="f_target">
@@ -193,7 +158,6 @@
             </select>
           </div>
         </div>
-
         <div class="action-row">
           <button class="btn-liquid outline" id="step3Back">← QUAY LẠI</button>
           <button class="btn-liquid primary" id="step3Next">TIẾP TỤC →</button>
@@ -201,19 +165,16 @@
       </div>
     </div>
 
-    <!-- STEP 4 -->
     <div class="step-panel" data-step="4">
-      <div class="glass-panel liquid-glass">
+      <div class="glass-panel">
         <div class="panel-header">
-          <h3>🚀 XÁC NHẬN</h3>
-          <p>Kiểm tra thông số và chạy</p>
+          <h3>🚀 XÁC NHẬN & KHỞI CHẠY</h3>
+          <p>Kiểm tra thông số trước khi chạy</p>
         </div>
-        
         <div id="summaryBox" class="summary-box"></div>
-        
         <div class="action-row">
           <button class="btn-liquid outline" id="step4Back">← QUAY LẠI</button>
-          <button class="btn-liquid success glow-pulse" id="startBtn">🔥 BẮT ĐẦU</button>
+          <button class="btn-liquid success glow-pulse" id="startBtn">🔥 KHỞI CHẠY</button>
         </div>
       </div>
     </div>
@@ -222,26 +183,22 @@
   <!-- ================= TASKS ================= -->
   <section id="screen-tasks" class="screen">
     <header class="topbar">
-      <button class="btn-back liquid-glass" id="backFromTasks">← TRỞ LẠI</button>
+      <button class="btn-back" id="backFromTasks">← TRỞ LẠI</button>
       <h2>GIÁM SÁT</h2>
-      <button class="btn-liquid danger sm liquid-glass" id="stopAll">DỪNG HẾT</button>
+      <button class="btn-liquid danger sm" id="stopAll">DỪNG TẤT CẢ</button>
     </header>
 
-    <div class="glass-panel liquid-glass mb-20">
-      <div class="panel-header">
-        <h3>TIẾN TRÌNH ĐANG CHẠY</h3>
-      </div>
+    <div class="glass-panel mb-20">
+      <div class="panel-header"><h3>TIẾN TRÌNH ĐANG CHẠY</h3></div>
       <div id="taskList" class="task-container"></div>
     </div>
 
-    <div class="glass-panel liquid-glass">
+    <div class="glass-panel">
       <div class="panel-header">
         <h3>SYSTEM LOGS</h3>
         <div class="live-tag"><span></span> LIVE</div>
       </div>
-      <div class="log-box">
-        <pre id="logBox"></pre>
-      </div>
+      <div class="log-box"><pre id="logBox"></pre></div>
     </div>
   </section>
 </div>
