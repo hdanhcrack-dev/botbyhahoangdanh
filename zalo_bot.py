@@ -56,19 +56,16 @@ class TreongonTextBot(ZaloAPI):
                                                    auto_format=False))
                         offset += len(lt)
                     
-                    # Sử dụng ThreadType.GROUP chuẩn Enum
+                    # Đã sửa: Dùng self.ttl
                     self.send(Message(text=formatted_text, style=MultiMsgStyle(styles)),
                               thread_id=thread_id, thread_type=ThreadType.GROUP,
-                              ttl=ttl if ttl else self.ttl)
+                              ttl=self.ttl)
                 if log_cb:
                     log_cb(f"✓ {task_name} → {thread_id}")
             except Exception as e:
                 if log_cb:
                     log_cb(f"✗ {task_name} lỗi: {str(e)}")
-                # Tránh lặp log liên tục nếu có lỗi mạng, nghỉ một nhịp
-                time.sleep(self.delay)
             
-            # Chờ có thể ngắt ngay lập tức nếu stop_event được set
             for _ in range(int(self.delay * 10)):
                 if stop_event.is_set() or not self.running_flag.is_set():
                     break
@@ -196,7 +193,6 @@ class TagClient(ZaloAPI):
                     if log_cb:
                         log_cb(f"✗ {task_name} lỗi: {str(e)}")
                 
-                # Chờ có thể ngắt ngay lập tức
                 for _ in range(int(delay * 10)):
                     if stop_event.is_set():
                         break
