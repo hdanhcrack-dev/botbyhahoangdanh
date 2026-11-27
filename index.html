@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>⚡ Haa Hoang Danh — Winter Edition</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<canvas id="snow-canvas"></canvas>
+
+<div class="orbs">
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+</div>
+
+<div class="app">
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen active">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">❄️</div>
+        <div>
+          <h1>ZEADX <span>TOOL</span></h1>
+          <p>Premium Haa Hoang Danh · Winter Edition</p>
+        </div>
+      </div>
+      <div class="topbar-stats">
+        <div class="chip">
+          <span class="pulse-dot"></span>
+          Tasks <b id="taskCount">0</b>
+        </div>
+        <button class="btn ghost sm" id="openTasksBtn">📊 Quản lý</button>
+      </div>
+    </header>
+
+    <div class="menu-grid">
+      <button class="menu-card" data-open="treongon" data-theme="green">
+        <div class="menu-icon">📝</div>
+        <div class="menu-body">
+          <h3>Treo Ngôn</h3>
+          <p>Spam text đa màu tới nhiều nhóm song song</p>
+        </div>
+        <div class="menu-arrow">→</div>
+      </button>
+
+      <button class="menu-card" data-open="nhay" data-theme="cyan">
+        <div class="menu-icon">✨</div>
+        <div class="menu-body">
+          <h3>Nhây Thường</h3>
+          <p>Tag thành viên hoặc @All theo file</p>
+        </div>
+        <div class="menu-arrow">→</div>
+      </button>
+
+      <button class="menu-card" data-open="nhaymau" data-theme="magenta">
+        <div class="menu-icon">🌈</div>
+        <div class="menu-body">
+          <h3>Nhây Màu</h3>
+          <p>Tag với text đa sắc, rainbow mode</p>
+        </div>
+        <div class="menu-arrow">→</div>
+      </button>
+
+      <button class="menu-card" data-open="tasks" data-theme="purple">
+        <div class="menu-icon">📊</div>
+        <div class="menu-body">
+          <h3>Quản Lý Task</h3>
+          <p>Xem & dừng các tiến trình đang chạy</p>
+        </div>
+        <div class="menu-arrow">→</div>
+      </button>
+    </div>
+  </section>
+
+  <!-- FORM WIZARD -->
+  <section id="screen-form" class="screen">
+    <header class="topbar">
+      <button class="btn ghost sm" id="backBtn">← Quay lại</button>
+      <h2 id="formTitle">—</h2>
+      <div style="width:90px"></div>
+    </header>
+
+    <div class="steps" id="stepIndicator">
+      <div class="step active" data-step="1"><span>1</span> Xác thực</div>
+      <div class="step" data-step="2"><span>2</span> Chọn nhóm</div>
+      <div class="step" data-step="3"><span>3</span> Nội dung</div>
+      <div class="step" data-step="4"><span>4</span> Bắt đầu</div>
+    </div>
+
+    <div class="step-panel active" data-step="1">
+      <div class="card">
+        <h3>🔐 Bước 1 — Xác thực</h3>
+        <p class="hint">Nhập IMEI và Cookie JSON của tài khoản Zalo.</p>
+        <label class="field">
+          <span>IMEI</span>
+          <input id="f_imei" placeholder="Nhập IMEI..." autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Cookie (JSON)</span>
+          <textarea id="f_cookie" rows="4" placeholder='{"zpdid":"...","zpw_sek":"..."}'></textarea>
+        </label>
+        <div class="actions">
+          <span></span>
+          <button class="btn primary" id="step1Next">Tiếp tục →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-panel" data-step="2">
+      <div class="card">
+        <h3>📋 Bước 2 — Chọn nhóm</h3>
+        <p class="hint">Tải danh sách nhóm và tick những nhóm muốn chạy.</p>
+        <button class="btn primary" id="fetchGroupsBtn">🔍 Tải danh sách nhóm</button>
+        <div id="groupsWrap" class="groups-wrap"></div>
+        <div class="actions">
+          <button class="btn ghost" id="step2Back">← Quay lại</button>
+          <button class="btn primary" id="step2Next" disabled>Tiếp tục →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-panel" data-step="3">
+      <div class="card">
+        <h3>✍️ Bước 3 — Nội dung & Tuỳ chọn</h3>
+        <label class="field">
+          <span>Delay giữa các tin (giây)</span>
+          <input id="f_delay" type="number" value="5" min="0.5" step="0.5">
+        </label>
+
+        <div id="content_treongon" class="mode-content">
+          <label class="field">
+            <span>Nội dung (mỗi dòng 1 tin)</span>
+            <textarea id="f_text" rows="6" placeholder="Dòng 1&#10;Dòng 2&#10;..."></textarea>
+          </label>
+          <div class="grid two">
+            <label class="field"><span>TTL (0 = không)</span><input id="f_ttl" type="number" value="0"></label>
+            <label class="field"><span>Font size</span><input id="f_font" type="number" value="40"></label>
+          </div>
+          <label class="field">
+            <span>Chế độ màu</span>
+            <select id="f_color">
+              <option value="y">Mỗi dòng 1 màu</option>
+              <option value="n">Cả tin 1 màu</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="content_nhay" class="mode-content">
+          <label class="field">
+            <span>File nội dung (.txt trên server)</span>
+            <input id="f_file" placeholder="noidung.txt">
+          </label>
+          <label class="field">
+            <span>Label tài khoản</span>
+            <input id="f_label" value="Acc1">
+          </label>
+          <label class="field">
+            <span>Đối tượng tag</span>
+            <select id="f_target">
+              <option value="members">Tag thành viên</option>
+              <option value="all">Tag @All</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button class="btn ghost" id="step3Back">← Quay lại</button>
+          <button class="btn primary" id="step3Next">Tiếp tục →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-panel" data-step="4">
+      <div class="card">
+        <h3>🚀 Bước 4 — Xác nhận & Bắt đầu</h3>
+        <div id="summaryBox" class="summary"></div>
+        <div class="actions">
+          <button class="btn ghost" id="step4Back">← Quay lại</button>
+          <button class="btn success lg" id="startBtn">▶ Bắt đầu</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASKS -->
+  <section id="screen-tasks" class="screen">
+    <header class="topbar">
+      <button class="btn ghost sm" id="backFromTasks">← Quay lại</button>
+      <h2>📊 Quản Lý Task</h2>
+      <button class="btn danger sm" id="stopAll">⏹ Dừng tất cả</button>
+    </header>
+
+    <div class="card">
+      <h3>Tasks đang chạy</h3>
+      <div id="taskList" class="task-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Logs</h3>
+        <div class="live-dot"><span></span> LIVE</div>
+      </div>
+      <pre id="logBox" class="log"></pre>
+    </div>
+  </section>
+
+</div>
+
+<div id="toasts" class="toasts"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
