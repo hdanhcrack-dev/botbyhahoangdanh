@@ -1,51 +1,55 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-/* ========== SNOWFALL ========== */
-(function snow() {
-  const canvas = $('#snow-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  let W, H;
-  const flakes = [];
-  const COUNT = 120;
+/* ========== BACKGROUND PARTICLE (LIQUID FLOW) ========== */
+(function particles() {
+  const canvas = $('#bg-canvas');
+  if (!canvas) return; // Không có canvas thì bỏ qua
+  
+  // Tạo canvas động nếu chưa có
+  const c = document.createElement('canvas');
+  c.id = 'bg-canvas';
+  c.style.position = 'fixed';
+  c.style.inset = '0';
+  c.style.zIndex = '0';
+  c.style.pointerEvents = 'none';
+  document.body.prepend(c);
 
+  const ctx = c.getContext('2d');
+  let W, H;
+  const particles = [];
+  
   function resize() {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
+    W = c.width = window.innerWidth;
+    H = c.height = window.innerHeight;
   }
   window.addEventListener('resize', resize);
   resize();
 
-  for (let i = 0; i < COUNT; i++) {
-    flakes.push({
+  for (let i = 0; i < 40; i++) {
+    particles.push({
       x: Math.random() * W,
       y: Math.random() * H,
-      r: Math.random() * 2.4 + 0.6,
-      vy: Math.random() * 0.9 + 0.4,
-      vx: Math.random() * 0.4 - 0.2,
-      a: Math.random() * 0.6 + 0.3,
-      sway: Math.random() * Math.PI * 2,
-      swaySpeed: Math.random() * 0.02 + 0.01,
+      r: Math.random() * 3 + 1,
+      vx: (Math.random() - 0.5) * 0.5,
+      vy: (Math.random() - 0.5) * 0.5,
+      alpha: Math.random() * 0.5 + 0.1,
     });
   }
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
-    for (const f of flakes) {
-      f.y += f.vy;
-      f.sway += f.swaySpeed;
-      f.x += f.vx + Math.sin(f.sway) * 0.4;
-
-      if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
-      if (f.x > W + 5) f.x = -5;
-      if (f.x < -5) f.x = W + 5;
+    for (let p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
 
       ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(220, 235, 255, ${f.a})`;
-      ctx.shadowColor = 'rgba(180, 220, 255, 0.6)';
-      ctx.shadowBlur = 6;
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0, 229, 255, ${p.alpha})`;
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = 'rgba(0, 229, 255, 0.5)';
       ctx.fill();
       ctx.shadowBlur = 0;
     }
@@ -61,7 +65,7 @@ function toast(msg, type = 'info', ms = 3200) {
   const ic = { success: '✓', error: '✗', warn: '⚠', info: 'ℹ' }[type] || '';
   el.textContent = `${ic} ${msg}`;
   $('#toasts').appendChild(el);
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, ms);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, ms);
 }
 
 /* ========== API ========== */
@@ -89,9 +93,9 @@ let currentStep = 1;
 let selectedGroups = { ids: [], names: {} };
 
 const MODE_CONFIG = {
-  treongon: { title: '📝 Treo Ngôn', content: 'treongon' },
-  nhay:     { title: '✨ Nhây Thường', content: 'nhay' },
-  nhaymau:  { title: '🌈 Nhây Màu', content: 'nhay' },
+  treongon: { title: '📝 TREO NGÔN', content: 'treongon' },
+  nhay:     { title: '✨ NHÂY THƯỜNG', content: 'nhay' },
+  nhaymau:  { title: '🌈 NHÂY MÀU', content: 'nhay' },
 };
 
 /* ========== OPEN TOOL ========== */
@@ -118,7 +122,7 @@ function openTool(mode) {
 function goToStep(n) {
   currentStep = n;
   $$('.step-panel').forEach(p => p.classList.toggle('active', +p.dataset.step === n));
-  $$('.step').forEach(s => {
+  $$('.step-node').forEach(s => {
     const k = +s.dataset.step;
     s.classList.toggle('active', k === n);
     s.classList.toggle('done', k < n);
@@ -131,9 +135,9 @@ function renderSummary() {
   const imei = $('#f_imei').value.trim();
   const cookie = $('#f_cookie').value.trim();
   const rows = [
-    ['Chức năng', MODE_CONFIG[currentMode].title],
+    ['Hệ thống', MODE_CONFIG[currentMode].title],
     ['IMEI', imei ? imei.slice(0, 12) + '...' : '(trống)'],
-    ['Cookie', cookie ? '✓ đã nhập' : '(trống)'],
+    ['Cookie', cookie ? '✓ Đã nhập' : '(trống)'],
     ['Số nhóm', selectedGroups.ids.length],
     ['Delay', $('#f_delay').value + ' giây'],
   ];
@@ -145,19 +149,20 @@ function renderSummary() {
     const ttl = parseInt($('#f_ttl').value) || 0;
     if (ttl > 0) rows.push(['TTL', ttl + ' giây']);
   } else {
-    rows.push(['File nội dung', $('#f_file').value || '(trống)']);
+    rows.push(['File', $('#f_file').value || '(trống)']);
     rows.push(['Label', $('#f_label').value]);
     rows.push(['Tag', $('#f_target').value === 'all' ? '@All' : 'Thành viên']);
   }
-  box.innerHTML = rows.map(([k, v]) =>
-    `<div class="summary-row"><span class="k">${k}</span><span class="v accent">${v}</span></div>`
+  
+  box.innerHTML = rows.map(([k, v], i) =>
+    `<div class="summary-row"><span class="k">${k}</span><span class="v ${i===0?'highlight':''}">${v}</span></div>`
   ).join('');
 }
 
 /* ========== STEP 1 ========== */
 $('#step1Next').addEventListener('click', () => {
-  if (!$('#f_imei').value.trim()) return toast('Nhập IMEI!', 'warn');
-  if (!$('#f_cookie').value.trim()) return toast('Nhập Cookie!', 'warn');
+  if (!$('#f_imei').value.trim()) return toast('Vui lòng nhập IMEI!', 'warn');
+  if (!$('#f_cookie').value.trim()) return toast('Vui lòng nhập Cookie!', 'warn');
   try { JSON.parse($('#f_cookie').value); }
   catch { return toast('Cookie phải là JSON hợp lệ!', 'error'); }
   goToStep(2);
@@ -166,15 +171,15 @@ $('#step1Next').addEventListener('click', () => {
 /* ========== STEP 2 ========== */
 $('#fetchGroupsBtn').addEventListener('click', async (e) => {
   const btn = e.currentTarget;
-  btn.disabled = true; btn.textContent = '⏳ Đang tải...';
+  btn.disabled = true; btn.textContent = '⏳ ĐANG QUÉT...';
   const res = await api('/api/fetch-groups', {
     imei: $('#f_imei').value.trim(),
     cookie: $('#f_cookie').value.trim(),
   });
-  btn.disabled = false; btn.textContent = '🔍 Tải lại danh sách nhóm';
+  btn.disabled = false; btn.textContent = '📡 QUÉT LẠI DANH SÁCH';
 
   if (!res.ok) return toast('Lỗi: ' + res.error, 'error');
-  if (!res.groups.length) return toast('Không có nhóm nào', 'warn');
+  if (!res.groups.length) return toast('Không tìm thấy nhóm nào', 'warn');
 
   renderGroups(res.groups);
   toast(`Đã tải ${res.groups.length} nhóm`, 'success');
@@ -185,12 +190,12 @@ function renderGroups(groups) {
   wrap.innerHTML = '';
 
   const head = document.createElement('div');
-  head.className = 'groups-head';
+  head.className = 'groups-header';
   head.innerHTML = `
-    <span>${groups.length} nhóm</span>
+    <span>${groups.length} mục tiêu</span>
     <span>
-      <button data-act="all">Chọn tất cả</button>
-      <button data-act="none">Bỏ chọn</button>
+      <button data-act="all">CHỌN HẾT</button>
+      <button data-act="none">BỎ CHỌN</button>
     </span>`;
   wrap.appendChild(head);
 
@@ -242,10 +247,10 @@ $('#step2Next').addEventListener('click', () => goToStep(3));
 $('#step3Back').addEventListener('click', () => goToStep(2));
 $('#step3Next').addEventListener('click', () => {
   if (currentMode === 'treongon' && !$('#f_text').value.trim()) {
-    return toast('Nhập nội dung tin nhắn!', 'warn');
+    return toast('Vui lòng nhập nội dung!', 'warn');
   }
   if (currentMode !== 'treongon' && !$('#f_file').value.trim()) {
-    return toast('Nhập tên file nội dung!', 'warn');
+    return toast('Vui lòng nhập tên file!', 'warn');
   }
   goToStep(4);
 });
@@ -254,7 +259,7 @@ $('#step3Next').addEventListener('click', () => {
 $('#step4Back').addEventListener('click', () => goToStep(3));
 $('#startBtn').addEventListener('click', async (e) => {
   const btn = e.currentTarget;
-  btn.disabled = true; btn.textContent = '⏳ Đang khởi động...';
+  btn.disabled = true; btn.textContent = '⏳ ĐANG KHỞI TẠO...';
 
   let res;
   if (currentMode === 'treongon') {
@@ -285,9 +290,9 @@ $('#startBtn').addEventListener('click', async (e) => {
     });
   }
 
-  btn.disabled = false; btn.textContent = '▶ Bắt đầu';
+  btn.disabled = false; btn.textContent = '🔥 BẮT ĐẦU';
   if (!res.ok) return toast('Lỗi: ' + res.error, 'error');
-  toast(`Đã khởi động ${res.started.length} task!`, 'success');
+  toast(`Đã kích hoạt ${res.started.length} tiến trình!`, 'success');
   setTimeout(() => showScreen('screen-home'), 800);
 });
 
@@ -319,13 +324,12 @@ async function refreshTasks() {
       <div class="id">#${t.id}</div>
       <div class="name" title="${t.info.name || ''}">${t.info.name || ''}</div>
       <div class="type ${cls}">${t.info.type || ''}</div>
-      <div class="time">${t.started}</div>
-      <button data-id="${t.id}">Dừng</button>`;
+      <button data-id="${t.id}">DỪNG</button>`;
     el.querySelector('button').onclick = async (ev) => {
       ev.currentTarget.disabled = true;
       ev.currentTarget.textContent = '...';
       await api('/api/stop/' + t.id);
-      toast(`Đã dừng task #${t.id}`, 'success');
+      toast(`Đã hủy tiến trình #${t.id}`, 'success');
       refreshTasks();
     };
     box.appendChild(el);
@@ -333,9 +337,9 @@ async function refreshTasks() {
 }
 
 $('#stopAll').addEventListener('click', async () => {
-  if (!confirm('Dừng tất cả task?')) return;
+  if (!confirm('Hủy toàn bộ tiến trình đang chạy?')) return;
   await api('/api/stop-all');
-  toast('Đã dừng tất cả', 'success');
+  toast('Đã hủy toàn bộ tiến trình', 'success');
   refreshTasks();
 });
 
@@ -356,7 +360,7 @@ async function pollLogs() {
 }
 
 /* ========== INIT ========== */
-$$('.menu-card').forEach(card => {
+$$('.glass-card').forEach(card => {
   card.addEventListener('click', () => openTool(card.dataset.open));
 });
 
