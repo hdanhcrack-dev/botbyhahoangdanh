@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from zlapi import ThreadType  # Đã import chuẩn
 
 from zalo_bot import TreongonTextBot, TagClient
 from task_manager import TASK_MANAGER
@@ -18,7 +19,6 @@ LOG_LOCK = threading.Lock()
 
 def add_log(msg):
     with LOG_LOCK:
-        # Chỉ giữ 200 dòng gần nhất để tránh tràn bộ nhớ
         if len(LOGS) > 200:
             LOGS.pop(0)
         LOGS.append(msg)
@@ -71,7 +71,6 @@ async def api_treongon_start(req: Request):
             gname = data.get("group_names", {}).get(gid, gid)
             task_name = f"Treo Ngôn - {gname[:25]}"
             
-            # Mỗi task có một Event riêng để dừng độc lập
             stop_event = threading.Event()
             
             t = threading.Thread(
